@@ -1,4 +1,5 @@
 import os
+import uuid
 
 from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
@@ -53,9 +54,16 @@ def build_agent():
 
 
 def _config(thread_id: str | None = None) -> RunnableConfig:
-    metadata = {"demo": "true", "demo_type": "chat-lc-lite", "model": _model_id()}
-    if thread_id:
-        metadata["thread_id"] = thread_id
+    metadata = {
+        "demo": "true",
+        "demo_type": "chat-lc-lite",
+        "model": _model_id(),
+        # Standard LangSmith fields so total_cost can be resolved for LLM spans.
+        "ls_provider": "anthropic",
+        "ls_model_name": _model_id(),
+    }
+    # Always carry a thread_id so multi-turn conversations group in Threads view.
+    metadata["thread_id"] = thread_id or str(uuid.uuid4())
     return RunnableConfig(
         run_name="chat-lc-lite-demo",
         metadata=metadata,
